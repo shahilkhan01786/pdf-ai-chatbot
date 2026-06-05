@@ -19,7 +19,6 @@ body{
     display:flex;
 }
 
-/* SIDEBAR */
 .sidebar{
     width:300px;
     background:#111827;
@@ -61,7 +60,6 @@ input[type=file]{
     color:#22c55e;
 }
 
-/* MAIN */
 .main{
     flex:1;
     display:flex;
@@ -101,7 +99,6 @@ input[type=file]{
     color:white;
 }
 
-/* INPUT */
 .input-area{
     display:flex;
     padding:15px;
@@ -169,10 +166,8 @@ input[type=file]{
 </div>
 
 <script>
+const API_URL = "https://pdf-ai-chatbot-production.up.railway.app";
 
-const API_URL = "http://127.0.0.1:5000";
-
-/* ADD MESSAGE SAFE */
 function addMessage(text, type){
     const msg = document.createElement("div");
     msg.classList.add("message", type);
@@ -183,7 +178,6 @@ function addMessage(text, type){
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-/* SHOW LOADING SAFE */
 function showLoading(){
     const chatBox = document.getElementById("chatBox");
 
@@ -193,9 +187,9 @@ function showLoading(){
     loading.innerText = "Thinking...";
 
     chatBox.appendChild(loading);
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
-/* REMOVE LOADING SAFE */
 function removeLoading(){
     const loading = document.getElementById("loading");
     if(loading){
@@ -203,9 +197,7 @@ function removeLoading(){
     }
 }
 
-/* UPLOAD PDF */
 async function uploadPDF(){
-
     const file = document.getElementById("pdfFile").files[0];
 
     if(!file){
@@ -216,11 +208,10 @@ async function uploadPDF(){
     const status = document.getElementById("status");
     status.innerText = "⏳ Uploading...";
 
-    let formData = new FormData();
+    const formData = new FormData();
     formData.append("file", file);
 
     try{
-
         const res = await fetch(`${API_URL}/upload`, {
             method: "POST",
             body: formData
@@ -229,7 +220,7 @@ async function uploadPDF(){
         const data = await res.json();
 
         if(res.ok){
-            status.innerText = `✅ PDF Ready (${data.chunks} chunks)`;
+            status.innerText = `✅ PDF Ready (${data.characters} characters)`;
         }else{
             status.innerText = data.error || "Upload failed";
         }
@@ -239,13 +230,13 @@ async function uploadPDF(){
     }
 }
 
-/* CHAT */
 async function sendQuestion(){
-
     const input = document.getElementById("question");
     const question = input.value.trim();
 
-    if(question === "") return;
+    if(question === ""){
+        return;
+    }
 
     addMessage(question, "user");
     input.value = "";
@@ -253,13 +244,12 @@ async function sendQuestion(){
     showLoading();
 
     try{
-
         const res = await fetch(`${API_URL}/chat`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ question })
+            body: JSON.stringify({ question: question })
         });
 
         const data = await res.json();
@@ -273,20 +263,16 @@ async function sendQuestion(){
         }
 
     }catch(err){
-
         removeLoading();
         addMessage("❌ Server not running", "bot");
     }
 }
 
-/* ENTER KEY */
-document.getElementById("question")
-.addEventListener("keypress", function(e){
+document.getElementById("question").addEventListener("keypress", function(e){
     if(e.key === "Enter"){
         sendQuestion();
     }
 });
-
 </script>
 
 </body>
